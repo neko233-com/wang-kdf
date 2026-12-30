@@ -1,11 +1,31 @@
-import "../src/lib.wang" as kdf;
+import "../src/lib.wang" as Kdf;
 
 @Test
 fn pbkdf2_sha256_matches_rfc_vector(){
-    let out = kdf.Pbkdf2Sha256Hex("70617373776f7264", "73616c74", 1, 32);
+    const out = Kdf.Pbkdf2Sha256Hex("70617373776f7264", "73616c74", 1, 32);
     AssertEq(out, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b");
-    let out2 = kdf.Pbkdf2Sha256Hex("70617373776f7264", "73616c74", 2, 32);
+    const out2 = Kdf.Pbkdf2Sha256Hex("70617373776f7264", "73616c74", 2, 32);
     AssertEq(out2, "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43");
-    AssertEq(kdf.Pbkdf2Sha256Text("password", "salt", 1, 16), "120fb6cffcf8b32c43e7225256c4f837");
-    AssertEq(kdf.Pbkdf2Sha256Hex("00", "00", 0, 16), "");
+    AssertEq(Kdf.Pbkdf2Sha256Text("password", "salt", 1, 16), "120fb6cffcf8b32c43e7225256c4f837");
+    AssertEq(Kdf.Pbkdf2Sha256Hex("00", "00", 0, 16), "");
+}
+
+@Test
+fn IndependentBinaryAndMultiBlockVectors(){
+    AssertEq(Kdf.Pbkdf2Sha256Text("password","salt",2,65),"ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43830651afcb5c862f0b249bd031f7a67520d136470f5ec271ece91c07773253d93e");
+    AssertEq(Kdf.Pbkdf2Sha256Text("password","salt",4096,32),"c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a");
+    AssertEq(Kdf.Pbkdf2Sha256Text("","",1,32),"f7ce0b653d2d72a4108cf5abe912ffdd777616dbbb27a70e8204f3ae2d0f6fad");
+    AssertEq(Kdf.Pbkdf2Sha256Text("密码","盐",3,33),"70385242bef7405c419c8f06fabe33859a0170ffb76f4f298ff33a3912ed9107a8");
+    AssertEq(Kdf.Pbkdf2Sha256Hex("00FF","8000",2,40),"fda483283ed6feb6be594468ca31d299d5708013f1f0d1a7af0be8b8a6aca1c9e721eee5324da05d");
+}
+@Test
+fn InvalidAdmissionFailsBeforeDerivation(){
+    AssertEq(Kdf.Pbkdf2Sha256Hex("0","00",1,32),"");
+    AssertEq(Kdf.Pbkdf2Sha256Hex("zz","00",1,32),"");
+    AssertEq(Kdf.Pbkdf2Sha256Hex("00"," 0",1,32),"");
+    AssertEq(Kdf.Pbkdf2Sha256Hex("00","盐",1,32),"");
+    AssertEq(Kdf.Pbkdf2Sha256Text("x","y",1000001,32),"");
+    AssertEq(Kdf.Pbkdf2Sha256Text("x","y",1000000,65),"");
+    AssertEq(Kdf.Pbkdf2Sha256Text("x","y",1,1025),"");
+    AssertEq(Kdf.Pbkdf2Sha256Text("x","y",9223372036854775807,9223372036854775807),"");
 }

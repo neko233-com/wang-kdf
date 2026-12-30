@@ -13,7 +13,7 @@ Use the exact package API, not a guessed standard-library equivalent.
 - Catalog source evidence: `not catalogued (not a runtime proof)` (historical proof may differ from the source revision).
 - Declared dependency aliases: none. Preserve a checked lock and the configured shared cache.
 - Read `wang.toml`, `src/lib.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
-- For a new consumer, the named-ref descriptor is `kdf = { git = "https://github.com/neko233-com/wang-kdf", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import kdf;`. Do not silently update an existing lock.
+- For a new consumer, the named-ref descriptor is `Kdf = { git = "https://github.com/neko233-com/wang-kdf", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import Kdf;`. Do not silently update an existing lock.
 
 ## Choose the API
 
@@ -30,3 +30,5 @@ Use the exact package API, not a guessed standard-library equivalent.
 - Start with `wang check .`; run only the affected existing test group(s): `tests/Kdf.test.wang`.
 - Example from repo root: `wang test tests/Kdf.test.wang --strict -j 1` and `wang test tests/Kdf.test.wang --strict --native -j 1`. These are commands, not new verification receipts. Use only the changed test group during development; use explicit synthetic/local service fixtures and remove only owned scratch processes/files.
 - If the checked compiler or dependency rejects older syntax, migrate intentionally with tests; never disable ownership to hide a diagnostic. Do not claim TLS, live service, platform or production acceptance beyond actual evidence.
+
+- Current canonical compiler c2046ad stock0: strict ownership 2/55/4 and source VM 3/3. Exact even ASCII hex, 4096-byte individual inputs, output 1–1024, iterations 1–1M, total HMAC ≤2M; no silent clipping. Builtin first block and HMAC/Binary additional blocks. Python independent known synthetic 4096/multi-block/UTF8/binary/empty vectors and malformed/budget negatives. Resource guards are not password security advice; no real credentials.
